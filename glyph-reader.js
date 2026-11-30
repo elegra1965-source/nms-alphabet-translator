@@ -517,7 +517,7 @@
       '<details class="gr-tipd"><summary><span aria-hidden="true">&#9432;</span> <span>Tips</span></summary><p class="gr-tip">Best results: a screenshot, or a photo taken straight-on and close so the 12 glyphs fill the width. Glyphs in boxes, like the game&rsquo;s own address bar, are fine.</p></details>' +
       '<div class="gr-batch" id="grBatch" hidden></div>' +
       '<div class="gr-stage" id="grStage" hidden><canvas id="grCanvas"></canvas><div class="gr-stage-note" id="grNote"></div>' +
-      '<button type="button" class="gr-btn gr-rescan" id="grRescan" hidden><img src="' + ICONS + 'ci-refresh.webp?v=20261112" alt="Rescan" width="18" height="18" style="vertical-align:middle"> <span>Rescan</span></button></div>' +
+      '<button type="button" class="gr-btn gr-rescan" id="grRescan" hidden><img src="' + ICONS + 'ci-refresh.webp?v=20261112" alt="Rescan" width="18" height="18" style="vertical-align:middle"> <span>Rescan</span></button> <button type="button" class="gr-btn gr-rmpic" id="grRmPic">Remove picture</button></div>' +
       '<div class="gr-result">' +
       '<div class="gr-lbl">Glyph address <span class="gr-help">tap a glyph to change it</span></div>' +
       '<div class="gr-slots" id="grSlots"></div>' +
@@ -743,6 +743,7 @@
     var stage = box.querySelector("#grStage"), cv = box.querySelector("#grCanvas"), noteEl = box.querySelector("#grNote");
     function note(s) { noteEl.textContent = s; noteEl.parentNode.hidden = false; }
     var cur = null, drag = null;
+    box.querySelector("#grRmPic").addEventListener("click", function () { cur = null; drag = null; stage.hidden = true; box.querySelector("#grRescan").hidden = true; noteEl.textContent = ""; });
     /* ---- several pictures at once (2026-11-30): each one is read on its own and listed with its address,
        galaxy and planet. "Check" loads one into the editor above so a glyph can be fixed. Nothing leaves the device
        except the hex sent to the Almanac lookup. ---- */
