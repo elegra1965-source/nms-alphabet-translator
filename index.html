@@ -87,6 +87,9 @@
   .mode-btn{flex:1;background:transparent;border:none;color:var(--text);font-family:'Segoe UI',sans-serif;font-weight:600;
     font-size:12.5px;letter-spacing:.5px;text-transform:uppercase;padding:11px 6px;border-radius:7px;cursor:pointer;transition:.15s}
   .mode-btn:hover{color:var(--white)}
+  .gr-teaser{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:-6px 0 16px;padding:0 14px;border-radius:8px;border:1px solid rgba(240,165,0,.55);background:rgba(240,165,0,.06);color:#f0a500;font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:0;cursor:pointer}
+  .gr-teaser:hover{background:rgba(240,165,0,.14)}
+  .gr-teaser[hidden]{display:none}
   .mode-btn.active{background:rgba(0,229,255,0.1);color:var(--cyan);box-shadow:inset 0 -3px 0 var(--cyan)}
 
   .trans-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
@@ -163,7 +166,7 @@
   .alpha-cell .glyph{font-family:'NMSAlphabet',monospace;font-size:1.7rem;color:var(--white);line-height:1}
   .alpha-cell.num .glyph{color:var(--gold)}
   .tip{text-align:center;font-size:11.5px;color:var(--cyan-dim);margin-top:14px}
-</style><link rel="stylesheet" href="hub-skin.css"><link rel="stylesheet" href="glyph-reader.css?v=20261027">
+</style><link rel="stylesheet" href="hub-skin.css"><link rel="stylesheet" href="glyph-reader.css?v=20261130">
 <style>
   /* FAQ fold (2026-10-27): closed by default; text is in the page so search engines read it */
   .chart.faq{margin-top:18px}
@@ -251,6 +254,7 @@
     <button class="mode-btn active" id="modeEnBtn" type="button">Text &rarr; NMS Font</button>
     <button class="mode-btn" id="modeGlyphBtn" type="button">NMS Font &rarr; Text</button>
   </div>
+  <button class="gr-teaser" id="grTeaser" type="button">Got a portal screenshot? Read the glyphs &rarr;</button>
 
   <div id="enMode">
     <div class="trans-box">
@@ -965,7 +969,7 @@
   }
 </script>
 <script src="hub-skin.js"></script>
-<script src="glyph-reader.js?v=20261120"></script>
+<script src="glyph-reader.js?v=20261130"></script>
 <script src="/nms-tour.js?v=3"></script>
 <script>NMSTour.init({id:'translator',button:{after:'#langSel',className:'install-btn',label:'▷ TOUR'},steps:[{"sel": ".mode-toggle", "title": "Pick a mode", "body": "Turn text into the NMS font, decode NMS text you've spotted, or read portal glyphs."}, {"sel": "#inp", "title": "Type here", "body": "Type in English (or many other languages) and it converts as you go."}, {"sel": "#out", "title": "Your NMS text", "body": "Here's your message in the NMS font. Tap COPY to paste it anywhere."}, {"sel": "#modePortalBtn", "title": "Portal glyphs", "body": "Scan or tap in a 12-glyph portal address to get its hex code and open it on the Galactic Map."}, {"sel": "#chart", "title": "Alphabet chart", "body": "The full NMS alphabet, letter by letter. It opens when you start typing."}, {"sel": "#fbOpenBtn", "title": "Reviews & feedback", "body": "Tell us what you think, report a bug or ask for something new."}, {"sel": "#langSel", "title": "Language", "body": "Choose the language for this page."}]});</script>
 <script src="/nms-totop.js?v=3" defer></script>

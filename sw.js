@@ -1,12 +1,12 @@
 // NMS Alphabet Translator — Service Worker v2
-const CACHE = 'nms-alphabet-v37';
+const CACHE = 'nms-alphabet-v38';
 
 const CORE_FILES = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/glyph-reader.js?v=20261027',
-  '/glyph-reader.css?v=20261027',
+  '/glyph-reader.js?v=20261130',
+  '/glyph-reader.css?v=20261130',
   '/galaxies.json',
   '/pwa/icon-192.png',
   '/pwa/icon-512.png',

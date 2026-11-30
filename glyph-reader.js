@@ -486,7 +486,9 @@
   window.NMSGlyphReader.readGalaxy = readGalaxy;
 
   /* ================= UI ================= */
-  var BASE = "glyphs/";
+  var CFG = window.NMS_GR || {};
+  var BASE = CFG.base || "glyphs/";
+  var ICONS = CFG.icons || "/crystal/";
   var GALAXIES = null;
   var MAP = "https://map.nomansskyhub.app/";
   var HUB = "https://nomansskyhub.app/";
@@ -497,23 +499,25 @@
   function buildUI() {
     var toggle = document.querySelector(".mode-toggle"), enBtn = document.getElementById("modeEnBtn"), glBtn = document.getElementById("modeGlyphBtn");
     var enMode = document.getElementById("enMode"), glyphMode = document.getElementById("glyphMode");
-    if (!toggle || !enBtn) return;
+    var host = CFG.host;
+    if (!host && (!toggle || !enBtn)) return;
     var btn = el("button", "mode-btn gr-mode-btn", "&#9651; Portal Glyphs");
     btn.type = "button"; btn.id = "modePortalBtn";
-    toggle.appendChild(btn);
+    if (!host) toggle.appendChild(btn);
 
-    var box = el("section", "gr-wrap"); box.id = "portalMode"; box.style.display = "none";
+    var box = el("section", "gr-wrap"); box.id = "portalMode"; if (!host) box.style.display = "none";
     box.innerHTML =
       '<div class="gr-panel">' +
       '<div class="gr-head"><span class="gr-kick">// Portal glyph reader //</span><h2>Read a portal address from a screenshot</h2>' +
       '<p>Drop, paste or pick a screenshot showing the 12 glyphs in a row. From the game&rsquo;s photo mode, a base or discovery page, or a Reddit post. It&rsquo;s read on your device; nothing is uploaded.</p></div>' +
-      '<div class="gr-pick-row"><label class="gr-drop" id="grDrop" tabindex="0"><input type="file" accept="image/*" id="grFile" hidden>' +
-      '<span class="gr-drop-ic">&#9635;</span><span class="gr-drop-t">Choose a screenshot</span><span class="gr-drop-s">or drag it here &middot; or paste (Ctrl+V)</span></label>' +
+      '<div class="gr-pick-row"><label class="gr-drop" id="grDrop" tabindex="0"><input type="file" accept="image/*" id="grFile" multiple hidden>' +
+      '<span class="gr-drop-ic">&#9635;</span><span class="gr-drop-t">Choose a screenshot</span><span class="gr-drop-s">one or many &middot; drag them here &middot; or paste (Ctrl+V)</span></label>' +
       '<button type="button" class="gr-drop gr-cam" id="grScan"><span class="gr-drop-ic">&#9673;</span><span class="gr-drop-t">Scan with camera</span><span class="gr-drop-s">point at the screen, it reads by itself</span></button></div>' +
       '<label class="gr-photo-link"><input type="file" accept="image/*" capture="environment" id="grCamFile" hidden>or take a single photo instead</label>' +
       '<details class="gr-tipd"><summary><span aria-hidden="true">&#9432;</span> <span>Tips</span></summary><p class="gr-tip">Best results: a screenshot, or a photo taken straight-on and close so the 12 glyphs fill the width. Glyphs in boxes, like the game&rsquo;s own address bar, are fine.</p></details>' +
+      '<div class="gr-batch" id="grBatch" hidden></div>' +
       '<div class="gr-stage" id="grStage" hidden><canvas id="grCanvas"></canvas><div class="gr-stage-note" id="grNote"></div>' +
-      '<button type="button" class="gr-btn gr-rescan" id="grRescan" hidden><img src="/crystal/ci-refresh.webp?v=20261112" alt="Rescan" width="18" height="18" style="vertical-align:middle"> <span>Rescan</span></button></div>' +
+      '<button type="button" class="gr-btn gr-rescan" id="grRescan" hidden><img src="' + ICONS + 'ci-refresh.webp?v=20261112" alt="Rescan" width="18" height="18" style="vertical-align:middle"> <span>Rescan</span></button></div>' +
       '<div class="gr-result">' +
       '<div class="gr-lbl">Glyph address <span class="gr-help">tap a glyph to change it</span></div>' +
       '<div class="gr-slots" id="grSlots"></div>' +
@@ -542,16 +546,20 @@
       '<button type="button" class="gr-shutter" id="grShutter" aria-label="Snap" title="Snap"><i></i></button>' +
       '<div class="gr-live-side gr-right"><button type="button" class="gr-lbtn" id="grLiveX"><span aria-hidden="true">&times;</span><span>Cancel</span></button></div></div></div></div>' +
       '<div class="gr-pick" id="grPick" hidden><div class="gr-pick-box"><div class="gr-lbl">Pick the right glyph</div><div class="gr-pick-grid" id="grPickGrid"></div><button class="gr-btn" type="button" id="grPickX">Cancel</button></div></div>';
-    (glyphMode || enMode).parentNode.insertBefore(box, (glyphMode || enMode).nextSibling);
+    if (host) host.appendChild(box); else (glyphMode || enMode).parentNode.insertBefore(box, (glyphMode || enMode).nextSibling);
 
+    var teaser = document.getElementById("grTeaser");
+    if (teaser) teaser.addEventListener("click", function () { btn.click(); try { box.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} });
     function show(on) {
+      if (host) return;
+      if (teaser) teaser.hidden = on;
       box.style.display = on ? "" : "none";
       if (on) { enMode.style.display = "none"; if (glyphMode) glyphMode.style.display = "none"; [enBtn, glBtn].forEach(function (b) { b && b.classList.remove("active"); }); btn.classList.add("active"); }
       else btn.classList.remove("active");
       try { localStorage.setItem("nms_translator_portal", on ? "1" : "0"); } catch (e) {}
     }
-    btn.addEventListener("click", function () { show(true); if (history.replaceState) history.replaceState(null, "", "#portal"); });
-    [enBtn, glBtn].forEach(function (b) { b && b.addEventListener("click", function () { show(false); if (location.hash === "#portal" && history.replaceState) history.replaceState(null, "", location.pathname + location.search); }); });
+    if (!host) btn.addEventListener("click", function () { show(true); if (history.replaceState) history.replaceState(null, "", "#portal"); });
+    if (!host) [enBtn, glBtn].forEach(function (b) { b && b.addEventListener("click", function () { show(false); if (location.hash === "#portal" && history.replaceState) history.replaceState(null, "", location.pathname + location.search); }); });
 
     var wasFull = false, padAt = -1;
     function setPad(on) {
@@ -573,6 +581,7 @@
         h += '<button type="button" class="gr-slot' + (k == null ? ' empty' : '') + (c != null && c < 0.5 ? ' unsure' : '') + '" data-i="' + i + '" title="' + (k == null ? 'Empty' : NAMES[k] + ' (' + HEX[k] + ')' + (c != null && c < 0.5 ? ' · please check' : '')) + '">' + (k == null ? '<span>' + (i + 1) + '</span>' : glyphImg(k)) + '</button>';
       }
       slots.innerHTML = h;
+      if (addr.length && !editing) { editing = true; if (typeof bMode === "function") bMode(); }
       var full = addr.length === 12 && addr.every(function (k) { return k != null; });
       if (full && !wasFull) {
         setPad(false);
@@ -640,7 +649,7 @@
         // Phones: share sheet with the picture's link (chats show the picture); elsewhere it opens to save.
         if (body.card) {
           var cb = pEl("button", null, "gr-btn gr-planet-card"); cb.type = "button";
-          var ci = pEl("span", ""); ci.setAttribute("aria-hidden", "true"); var cim = document.createElement("img"); cim.src = "/nms-ci/ci-camera.webp?v=20261120"; cim.alt = ""; cim.width = 18; cim.height = 18; cim.style.cssText = "width:18px;height:18px;vertical-align:middle;margin-right:6px"; ci.appendChild(cim);
+          var ci = pEl("span", ""); ci.setAttribute("aria-hidden", "true"); var cim = document.createElement("img"); cim.src = (CFG.cameraIcon || "/nms-ci/ci-camera.webp") + "?v=20261120"; cim.alt = ""; cim.width = 18; cim.height = 18; cim.style.cssText = "width:18px;height:18px;vertical-align:middle;margin-right:6px"; ci.appendChild(cim);
           cb.appendChild(ci); cb.appendChild(pEl("span", "Planet card"));
           cb.addEventListener("click", function () {
             if (navigator.share) { navigator.share({ title: name || "Planet", text: (name || "Planet") + " · " + hex, url: body.card }).catch(function () {}); }
@@ -670,7 +679,7 @@
     // keypad
     var pad = box.querySelector("#grPad"), padBtn = box.querySelector("#grPadBtn"), ph = "";
     for (var k = 0; k < 16; k++) ph += '<button type="button" class="gr-key" data-k="' + k + '" title="' + NAMES[k] + ' (' + HEX[k] + ')">' + glyphImg(k) + '<i>' + HEX[k] + '</i></button>';
-    ph += '<button type="button" class="gr-key gr-back" title="Backspace"><img src="/crystal/ci-backspace.webp?v=20261112" alt="Backspace" width="20" height="20"></button>';
+    ph += '<button type="button" class="gr-key gr-back" title="Backspace"><img src="' + ICONS + 'ci-backspace.webp?v=20261112" alt="Backspace" width="20" height="20"></button>';
     pad.innerHTML = ph;
     padBtn.addEventListener("click", function () { setPad(pad.hidden); });
     pad.addEventListener("click", function (e) {
@@ -704,6 +713,15 @@
     });
     box.querySelector("#grClear").addEventListener("click", function () { addr = []; conf = []; galGen++; stage.hidden = true; box.querySelector("#grRescan").hidden = true; render(); });
     [mapA, hubA].forEach(function (a) { a.addEventListener("click", function (e) { if (a.classList.contains("off")) { e.preventDefault(); note("Fill all 12 glyphs first."); } }); });
+    if (CFG.onDial) {
+      hubA.textContent = "Dial it on the ring"; hubA.removeAttribute("target");
+      hubA.addEventListener("click", function (e) {
+        if (hubA.classList.contains("off")) return;
+        e.preventDefault();
+        var hx = addr.map(function (k) { return HEX[k]; }).join("");
+        CFG.onDial(hx, parseInt(gal.value || gi, 10) || 0);
+      });
+    }
 
     // galaxies
     fetch("galaxies.json").then(function (r) { return r.json(); }).then(function (list) {
@@ -725,6 +743,119 @@
     var stage = box.querySelector("#grStage"), cv = box.querySelector("#grCanvas"), noteEl = box.querySelector("#grNote");
     function note(s) { noteEl.textContent = s; noteEl.parentNode.hidden = false; }
     var cur = null, drag = null;
+    /* ---- several pictures at once (2026-11-30): each one is read on its own and listed with its address,
+       galaxy and planet. "Check" loads one into the editor above so a glyph can be fixed. Nothing leaves the device
+       except the hex sent to the Almanac lookup. ---- */
+    var batchEl = box.querySelector("#grBatch"), rows = [], bBusy = false, bQueue = [], B_ALM = {}, B_MAX = 12, editing = false;
+    function bMode() { box.classList.toggle("gr-listmode", rows.length > 0 && !editing); }
+    function handleFiles(list) {
+      var imgs = [].slice.call(list || []).filter(function (f) { return /^image\//.test(f.type); });
+      if (!imgs.length) return;
+      if (imgs.length === 1 && !rows.length) return handleFile(imgs[0]);
+      rescanB.hidden = true;
+      var room = Math.max(0, B_MAX - rows.length - bQueue.length), take = imgs.slice(0, room);
+      take.forEach(function (f) { bQueue.push(f); });
+      if (imgs.length > take.length) note("Up to " + B_MAX + " pictures at a time. The rest were skipped.");
+      pump();
+    }
+    function bGalText(row) { return GALAXIES ? (row.g + 1) + " · " + GALAXIES[row.g] : String(row.g + 1); }
+    function bRender() {
+      batchEl.hidden = !rows.length; batchEl.textContent = ""; bMode();
+      if (!rows.length) return;
+      var okN = rows.filter(function (r) { return r.st === "ok"; }).length, busyN = rows.filter(function (r) { return r.st === "reading"; }).length;
+      var head = pEl("div", null, "gr-bhead");
+      head.appendChild(pEl("span", busyN ? "Reading " + (rows.length - busyN + 1) + " of " + rows.length + "…" : rows.length + " pictures · " + okN + " read" + (rows.length - okN ? " · " + (rows.length - okN) + " to check" : ""), "gr-lbl"));
+      var hb = pEl("div", null, "gr-bhead-btns");
+      [["Copy list", "copy"], ["CSV", "csv"], ["Clear list", "clear"]].forEach(function (b) { var x = pEl("button", b[0], "gr-bmini"); x.type = "button"; x.dataset.act = b[1]; hb.appendChild(x); });
+      head.appendChild(hb); batchEl.appendChild(head);
+      rows.forEach(function (row, i) {
+        var d = pEl("div", null, "gr-brow" + (row.st === "ok" ? "" : row.st === "reading" ? " busy" : " warn")); d.dataset.i = i;
+        var th = document.createElement("img"); th.className = "gr-bthumb"; th.src = row.url; th.alt = "Screenshot " + (i + 1); d.appendChild(th);
+        var m = pEl("div", null, "gr-bmain");
+        m.appendChild(pEl("div", row.st === "reading" ? "Reading…" : row.hex || "No glyphs found", "gr-bhex")).setAttribute("translate", "no");
+        if (row.addr) {
+          var gs = pEl("div", null, "gr-bglyphs"); gs.setAttribute("translate", "no");
+          row.addr.forEach(function (k, j) { var gi2 = document.createElement("img"); gi2.src = BASE + "g-" + HEX[k] + ".png"; gi2.alt = NAMES[k] + " (" + HEX[k] + ")"; if (row.conf[j] != null && row.conf[j] < 0.5) gi2.className = "unsure"; gs.appendChild(gi2); });
+          m.appendChild(gs);
+          m.appendChild(pEl("div", bGalText(row) + (row.assumed ? " (assumed)" : ""), "gr-bsub"));
+          if (row.st === "unsure") m.appendChild(pEl("div", "Not sure about this read. Tap Check.", "gr-bsub gr-bwarn"));
+          else if (row.unsure) m.appendChild(pEl("div", row.unsure + " glyph" + (row.unsure > 1 ? "s" : "") + " marked amber. Tap Check.", "gr-bsub gr-bwarn"));
+          if (row.planet && row.planet !== "none") m.appendChild(pEl("div", (row.planet.name || "Unnamed") + (row.planet.desc ? " · " + row.planet.desc : ""), "gr-bsub gr-bplanet"));
+          else if (row.planet === "none") m.appendChild(pEl("div", "No planet in the Almanac at this address.", "gr-bsub"));
+        } else if (row.st !== "reading") m.appendChild(pEl("div", "Tap Check, then drag a box round the 12 glyphs.", "gr-bsub gr-bwarn"));
+        d.appendChild(m);
+        if (row.st !== "reading") {
+          var bt = pEl("div", null, "gr-bbtns");
+          var c = pEl("button", "Check", "gr-bmini"); c.type = "button"; c.dataset.act = "check"; bt.appendChild(c);
+          if (row.addr && row.st !== "none") {
+            var a = pEl("a", "Map", "gr-bmini"); a.href = MAP + "?arrival=1&addr=" + row.hex + "&galaxy=" + row.g; a.target = "_blank"; a.rel = "noopener"; bt.appendChild(a);
+            if (CFG.onDial) { var dl = pEl("button", "Dial it", "gr-bmini"); dl.type = "button"; dl.dataset.act = "dial"; bt.appendChild(dl); }
+          }
+          d.appendChild(bt);
+        }
+        batchEl.appendChild(d);
+      });
+      var cr = pEl("div", "Planet data: ", "gr-bcredit"); var al = pEl("a", "NMS Almanac"); al.href = "https://nmsalmanac.com"; al.target = "_blank"; al.rel = "noopener"; cr.appendChild(al); batchEl.appendChild(cr);
+    }
+    function pump() {
+      if (bBusy || !bQueue.length) { bRender(); return; }
+      bBusy = true; var f = bQueue.shift();
+      var row = { url: URL.createObjectURL(f), g: hasHome ? home : 0, assumed: true, st: "reading" };
+      rows.push(row); bRender();
+      function done() { bBusy = false; bRender(); if (row.addr) bPlanet(row); pump(); }
+      var im = new Image();
+      im.onerror = function () { row.st = "none"; done(); };
+      im.onload = function () {
+        row.im = im;
+        loadTemplates(BASE).then(function () {
+          var src = imageToData(im, 1400); row.src = { canvas: src.canvas, scale: src.scale };
+          var r = readFromImageData(src.data, { crop: false });
+          if (r && r.score < 0.68) r = null;
+          row.r = r;
+          if (!r) { row.st = "none"; return; }
+          row.addr = r.glyphs.map(function (g) { return g.k; }); row.conf = r.glyphs.map(function (g) { return g.conf; });
+          row.hex = row.addr.map(function (k) { return HEX[k]; }).join("");
+          row.unsure = r.glyphs.filter(function (g) { return g.conf < 0.5; }).length;
+          row.st = r.score < 0.75 ? "unsure" : "ok";
+          bRender();
+          if (!GALAXIES) return;
+          return readGalaxy(src.canvas, rowBox(r.boxes), GALAXIES).then(function (gx) { if (gx >= 0) { row.g = gx; row.assumed = false; } }).catch(function () {});
+        }).catch(function () { row.st = "none"; }).then(done);
+      };
+      im.src = row.url;
+    }
+    function bPlanet(row) {
+      var hex = row.hex, k = row.g + ":" + hex, P = parseInt(hex.charAt(0), 16);
+      (B_ALM[k] || (B_ALM[k] = fetch(MAP + ".netlify/functions/almanac?addr=" + hex + "&galaxy=" + row.g).then(function (r) { return r.json(); }).catch(function () { return { ok: false }; })))
+        .then(function (a) {
+          var body = null; ((a && a.bodies) || []).forEach(function (b) { if (b.p === P) body = b; });
+          row.planet = body ? { name: body.name, desc: body.desc } : (a && a.ok && a.found === false ? "none" : null);
+          bRender();
+        });
+    }
+    function bCheck(row) {
+      if (!row.r) { editing = true; bMode(); cur = null; runRead(row.im); }
+      else {
+        editing = true; bMode(); cur = { im: row.im, src: row.src }; stage.hidden = false; draw(row.r, [0, 0], 1);
+        addr = row.addr.slice(); conf = row.conf.slice(); gal.value = row.g; galPopHide(); render();
+        note(row.assumed ? "No galaxy name in this picture, so " + bGalText(row) + " is assumed. Change it below if it is wrong." : "Loaded. Check the glyphs match your screenshot, then open it on the map.");
+      }
+      try { stage.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+    }
+    function bLines() { return rows.filter(function (r) { return r.hex; }).map(function (r) { return [r.hex, (r.g + 1) + " " + (GALAXIES ? GALAXIES[r.g] : ""), r.planet && r.planet.name ? r.planet.name : ""]; }); }
+    batchEl.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-act]"); if (!b) return;
+      var act = b.dataset.act, rowEl = b.closest(".gr-brow"), row = rowEl ? rows[+rowEl.dataset.i] : null;
+      if (act === "check" && row) bCheck(row);
+      else if (act === "dial" && row && CFG.onDial) CFG.onDial(row.hex, row.g);
+      else if (act === "copy") {
+        var txt = bLines().map(function (l) { return l.join("\t"); }).join("\n");
+        (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy list"; }, 1500); }).catch(function () {});
+      } else if (act === "csv") {
+        var csv = "address,galaxy,planet\n" + bLines().map(function (l) { return l.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(","); }).join("\n");
+        var u = URL.createObjectURL(new Blob([csv], { type: "text/csv" })), a = document.createElement("a"); a.href = u; a.download = "portal-addresses.csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+      } else if (act === "clear") { rows.forEach(function (r) { URL.revokeObjectURL(r.url); }); rows = []; bQueue = []; editing = false; bRender(); }
+    });
     function handleFile(file) {
       if (!file || !/^image\//.test(file.type)) return;
       rescanB.hidden = true;
@@ -805,7 +936,7 @@
     });
 
     var file = box.querySelector("#grFile"), drop = box.querySelector("#grDrop"), cam = box.querySelector("#grCamFile");
-    file.addEventListener("change", function () { handleFile(file.files[0]); file.value = ""; });
+    file.addEventListener("change", function () { handleFiles(file.files); file.value = ""; });
     cam.addEventListener("change", function () { handleFile(cam.files[0]); cam.value = ""; });
     /* ---- live camera scan (2026-10-27, Tony: shaky hands couldn't hold it still long enough).
        Like a bank card scanner: the moment the boxes turn green it snaps a quick burst of frames,
@@ -1022,19 +1153,19 @@
     drop.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); file.click(); } });
     ["dragenter", "dragover"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
     ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
-    drop.addEventListener("drop", function (e) { handleFile(e.dataTransfer.files[0]); });
+    drop.addEventListener("drop", function (e) { handleFiles(e.dataTransfer.files); });
     document.addEventListener("paste", function (e) {
-      if (box.style.display === "none") return;
+      if (!box.offsetParent) return;
       var it = [].slice.call((e.clipboardData || {}).items || []).filter(function (i) { return /^image\//.test(i.type); })[0];
       if (it) { e.preventDefault(); handleFile(it.getAsFile()); }
     });
 
     // share links: ?a=HEX&g=N opens the reader filled in
-    var qs = new URLSearchParams(location.search), qa = (qs.get("a") || "").toUpperCase(), qg = parseInt(qs.get("g"), 10);
+    var qs = new URLSearchParams(host ? "" : location.search), qa = (qs.get("a") || "").toUpperCase(), qg = parseInt(qs.get("g"), 10);
     if (!isNaN(qg)) gi = qg;
     if (/^[0-9A-F]{12}$/.test(qa)) { addr = qa.split("").map(function (c) { return HEX.indexOf(c); }); conf = addr.map(function () { return null; }); }
     render();
-    if (location.hash === "#portal" || /^[0-9A-F]{12}$/.test(qa)) show(true);
+    if (!host && (location.hash === "#portal" || /^[0-9A-F]{12}$/.test(qa))) show(true);
     window.NMSGlyphReader.ui = { load: runRead, state: function () { return { addr: addr.slice(), conf: conf.slice(), hex: hexEl.value }; } };
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", buildUI); else buildUI();

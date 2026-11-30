@@ -150,3 +150,27 @@
 @keyframes grNeed{0%,100%{box-shadow:0 0 0 rgba(240,165,0,0)}50%{box-shadow:0 0 16px rgba(240,165,0,.8)}}
 @keyframes grPopIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.gr-galpop,.gr-galrow select.gr-need{animation:none}}
+
+/* several pictures at once (2026-11-30) */
+.gr-batch[hidden]{display:none}
+.gr-batch{margin-top:12px;display:grid;gap:8px}
+.gr-bhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.gr-bhead-btns{display:flex;gap:6px}
+.gr-bmini{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border-radius:6px;border:1px solid rgba(0,229,255,.4);background:transparent;color:#cfe0f0;font:inherit;font-size:13px;text-decoration:none;cursor:pointer}
+.gr-bmini:hover{background:rgba(0,229,255,.14)}
+.gr-brow{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 10px;align-items:start;padding:10px;border:1px solid rgba(0,229,255,.25);border-radius:8px;background:rgba(0,229,255,.04)}
+.gr-brow.warn{border-color:#f0a500}
+.gr-brow.busy{opacity:.7}
+.gr-bthumb{width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid rgba(0,229,255,.2);background:#000}
+.gr-bmain{min-width:0}
+.gr-bhex{font-family:'Share Tech Mono',monospace;font-size:16px;letter-spacing:.1em;color:#eaf6ff;overflow-wrap:anywhere}
+.gr-bglyphs{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;margin:4px 0;max-width:300px}
+.gr-bglyphs img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 0 3px rgba(0,229,255,.6))}
+.gr-bglyphs img.unsure{filter:drop-shadow(0 0 3px rgba(240,165,0,.9))}
+.gr-bsub{font-size:13px;color:rgba(207,224,240,.75);line-height:1.4}
+.gr-bwarn{color:#f0a500}
+.gr-bplanet{color:#eaf6ff}
+.gr-bbtns{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px}
+.gr-bcredit{font-size:12px;color:rgba(207,224,240,.6)}
+.gr-bcredit a{color:#00e5ff}
+.gr-listmode .gr-result,.gr-listmode .gr-padbtn,.gr-listmode .gr-pad{display:none}
