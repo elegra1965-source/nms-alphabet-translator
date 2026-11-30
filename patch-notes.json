@@ -7,14 +7,14 @@
     {
       "tag": "new",
       "text": {
-        "en": "The portal glyph reader had got lost in a hidden tab, so a new strip under the tabs now brings it to the front. You can also drop several screenshots at once",
-        "es": "El lector de glifos de portal se había perdido en una pestaña oculta, así que una nueva franja bajo las pestañas lo trae al frente. También puedes soltar varias capturas a la vez",
-        "de": "Der Portalglyphen-Leser war in einem versteckten Tab verloren gegangen, jetzt holt ihn ein neuer Streifen unter den Tabs nach vorn. Du kannst auch mehrere Screenshots auf einmal hineinwerfen",
-        "nl": "De portaalglyph-lezer was zoekgeraakt in een verborgen tab, dus een nieuwe strook onder de tabs brengt hem nu naar voren. Je kunt ook meerdere screenshots tegelijk slepen",
-        "pl": "Czytnik glifów portalu zgubił się w ukrytej zakładce, więc nowy pasek pod zakładkami wysuwa go na wierzch. Możesz też upuścić kilka zrzutów ekranu naraz",
-        "fr": "Le lecteur de glyphes de portail s'était perdu dans un onglet caché, une nouvelle bande sous les onglets le remet donc en avant. Tu peux aussi déposer plusieurs captures à la fois",
-        "pt-BR": "O leitor de glifos de portal tinha se perdido numa aba escondida, então uma nova faixa sob as abas o traz para a frente. Você também pode soltar várias capturas de uma vez",
-        "it": "Il lettore di glifi del portale si era perso in una scheda nascosta, quindi una nuova striscia sotto le schede lo riporta in primo piano. Puoi anche trascinare più screenshot insieme"
+        "en": "You told us you couldn't find it. The portal glyph reader had got lost in a hidden tab, so a new strip under the tabs now brings it to the front. You can also drop several screenshots at once",
+        "es": "Nos dijisteis que no lo encontrabais. El lector de glifos de portal se había perdido en una pestaña oculta, así que una nueva franja bajo las pestañas lo trae al frente. También puedes soltar varias capturas a la vez",
+        "de": "Ihr habt uns gesagt, dass ihr ihn nicht findet. Der Portalglyphen-Leser war in einem versteckten Tab verloren gegangen, jetzt holt ihn ein neuer Streifen unter den Tabs nach vorn. Du kannst auch mehrere Screenshots auf einmal hineinwerfen",
+        "nl": "Jullie gaven aan dat je hem niet kon vinden. De portaalglyph-lezer was zoekgeraakt in een verborgen tab, dus een nieuwe strook onder de tabs brengt hem nu naar voren. Je kunt ook meerdere screenshots tegelijk slepen",
+        "pl": "Daliście znać, że nie możecie go znaleźć. Czytnik glifów portalu zgubił się w ukrytej zakładce, więc nowy pasek pod zakładkami wysuwa go na wierzch. Możesz też upuścić kilka zrzutów ekranu naraz",
+        "fr": "Vous nous avez dit que vous ne le trouviez pas. Le lecteur de glyphes de portail s'était perdu dans un onglet caché, une nouvelle bande sous les onglets le remet donc en avant. Tu peux aussi déposer plusieurs captures à la fois",
+        "pt-BR": "Vocês nos disseram que não conseguiam encontrá-lo. O leitor de glifos de portal tinha se perdido numa aba escondida, então uma nova faixa sob as abas o traz para a frente. Você também pode soltar várias capturas de uma vez",
+        "it": "Ci avete detto che non riuscivate a trovarlo. Il lettore di glifi del portale si era perso in una scheda nascosta, quindi una nuova striscia sotto le schede lo riporta in primo piano. Puoi anche trascinare più screenshot insieme"
       }
     }
   ]
