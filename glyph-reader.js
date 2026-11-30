@@ -753,7 +753,7 @@
       var imgs = [].slice.call(list || []).filter(function (f) { return /^image\//.test(f.type); });
       if (!imgs.length) return;
       if (imgs.length === 1 && !rows.length) return handleFile(imgs[0]);
-      rescanB.hidden = true;
+      rescanB.hidden = true; stage.hidden = true; cur = null; drag = null; noteEl.textContent = "";
       var room = Math.max(0, B_MAX - rows.length - bQueue.length), take = imgs.slice(0, room);
       take.forEach(function (f) { bQueue.push(f); });
       if (imgs.length > take.length) note("Up to " + B_MAX + " pictures at a time. The rest were skipped.");
