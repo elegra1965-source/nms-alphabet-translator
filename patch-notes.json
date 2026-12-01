@@ -1,20 +1,20 @@
 {
-  "version": "v38",
-  "date": "2026-11-30",
+  "version": "v39",
+  "date": "2026-12-04",
   "site": "NMS ALPHABET TRANSLATOR",
   "lastToday": false,
   "items": [
     {
       "tag": "new",
       "text": {
-        "en": "You told us you couldn't find it. The portal glyph reader had got lost in a hidden tab, so a new strip under the tabs now brings it to the front. You can also drop several screenshots at once",
-        "es": "Nos dijisteis que no lo encontrabais. El lector de glifos de portal se había perdido en una pestaña oculta, así que una nueva franja bajo las pestañas lo trae al frente. También puedes soltar varias capturas a la vez",
-        "de": "Ihr habt uns gesagt, dass ihr ihn nicht findet. Der Portalglyphen-Leser war in einem versteckten Tab verloren gegangen, jetzt holt ihn ein neuer Streifen unter den Tabs nach vorn. Du kannst auch mehrere Screenshots auf einmal hineinwerfen",
-        "nl": "Jullie gaven aan dat je hem niet kon vinden. De portaalglyph-lezer was zoekgeraakt in een verborgen tab, dus een nieuwe strook onder de tabs brengt hem nu naar voren. Je kunt ook meerdere screenshots tegelijk slepen",
-        "pl": "Daliście znać, że nie możecie go znaleźć. Czytnik glifów portalu zgubił się w ukrytej zakładce, więc nowy pasek pod zakładkami wysuwa go na wierzch. Możesz też upuścić kilka zrzutów ekranu naraz",
-        "fr": "Vous nous avez dit que vous ne le trouviez pas. Le lecteur de glyphes de portail s'était perdu dans un onglet caché, une nouvelle bande sous les onglets le remet donc en avant. Tu peux aussi déposer plusieurs captures à la fois",
-        "pt-BR": "Vocês nos disseram que não conseguiam encontrá-lo. O leitor de glifos de portal tinha se perdido numa aba escondida, então uma nova faixa sob as abas o traz para a frente. Você também pode soltar várias capturas de uma vez",
-        "it": "Ci avete detto che non riuscivate a trovarlo. Il lettore di glifi del portale si era perso in una scheda nascosta, quindi una nuova striscia sotto le schede lo riporta in primo piano. Puoi anche trascinare più screenshot insieme"
+        "en": "Scanned an address that belongs to a pet from Xenodex? The card now names the pet and links to its page on Xenodex.",
+        "es": "¿Has escaneado una dirección que pertenece a una mascota de Xenodex? La tarjeta ahora nombra a la mascota y enlaza a su página en Xenodex.",
+        "de": "Hast du eine Adresse gescannt, die zu einem Haustier von Xenodex gehört? Die Karte nennt jetzt das Haustier und verlinkt auf seine Seite bei Xenodex.",
+        "nl": "Een adres gescand dat bij een huisdier van Xenodex hoort? De kaart noemt nu het huisdier en linkt naar de pagina op Xenodex.",
+        "pl": "Zeskanowałeś adres należący do zwierzaka z Xenodex? Karta podaje teraz zwierzaka i linkuje do jego strony w Xenodex.",
+        "fr": "Tu as scanné une adresse qui appartient à un compagnon de Xenodex ? La carte nomme maintenant le compagnon et renvoie vers sa page sur Xenodex.",
+        "pt-BR": "Escaneou um endereço que pertence a um pet do Xenodex? O cartão agora cita o pet e leva direto à página dele no Xenodex.",
+        "it": "Hai scansionato un indirizzo che appartiene a un animale di Xenodex? La scheda ora nomina l'animale e rimanda alla sua pagina su Xenodex."
       }
     }
   ]

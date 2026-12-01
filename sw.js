@@ -1,5 +1,5 @@
 // NMS Alphabet Translator — Service Worker v2
-const CACHE = 'nms-alphabet-v38';
+const CACHE = 'nms-alphabet-v39';
 
 const CORE_FILES = [
   '/',
