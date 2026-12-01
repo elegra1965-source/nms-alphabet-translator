@@ -176,3 +176,8 @@
 .gr-listmode .gr-result,.gr-listmode .gr-padbtn,.gr-listmode .gr-pad{display:none}
 
 .gr-rmpic{margin-top:8px;margin-left:8px}
+
+.gr-pulse,.gr-pulse:visited{border-color:#f0a500;color:#f0a500;box-shadow:0 0 0 0 rgba(240,165,0,.5);animation:grPulse 2.2s ease-in-out infinite}
+.gr-bmini.gr-gold{border-color:#f0a500;color:#f0a500}
+@keyframes grPulse{0%,100%{box-shadow:0 0 0 0 rgba(240,165,0,.5)}50%{box-shadow:0 0 10px 3px rgba(240,165,0,.45)}}
+@media (prefers-reduced-motion:reduce){.gr-pulse{animation:none}}

@@ -714,7 +714,7 @@
     box.querySelector("#grClear").addEventListener("click", function () { addr = []; conf = []; galGen++; stage.hidden = true; box.querySelector("#grRescan").hidden = true; render(); });
     [mapA, hubA].forEach(function (a) { a.addEventListener("click", function (e) { if (a.classList.contains("off")) { e.preventDefault(); note("Fill all 12 glyphs first."); } }); });
     if (CFG.onDial) {
-      hubA.textContent = "Dial it on the ring"; hubA.removeAttribute("target");
+      hubA.textContent = CFG.dialLabel || "Dial it on the ring"; hubA.removeAttribute("target"); if (CFG.dialPulse) hubA.classList.add("gr-pulse");
       hubA.addEventListener("click", function (e) {
         if (hubA.classList.contains("off")) return;
         e.preventDefault();
@@ -790,7 +790,7 @@
           var c = pEl("button", "Check", "gr-bmini"); c.type = "button"; c.dataset.act = "check"; bt.appendChild(c);
           if (row.addr && row.st !== "none") {
             var a = pEl("a", "Map", "gr-bmini"); a.href = MAP + "?arrival=1&addr=" + row.hex + "&galaxy=" + row.g; a.target = "_blank"; a.rel = "noopener"; bt.appendChild(a);
-            if (CFG.onDial) { var dl = pEl("button", "Dial it", "gr-bmini"); dl.type = "button"; dl.dataset.act = "dial"; bt.appendChild(dl); }
+            if (CFG.onDial) { var dl = pEl("button", CFG.dialRowLabel || "Dial it", "gr-bmini" + (CFG.dialPulse ? " gr-gold" : "")); dl.type = "button"; dl.dataset.act = "dial"; bt.appendChild(dl); }
           }
           d.appendChild(bt);
         }
