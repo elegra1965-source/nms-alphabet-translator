@@ -524,7 +524,7 @@
       '<div class="gr-hexrow"><span class="gr-lbl">Hex</span><input class="gr-hex" id="grHex" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="14" placeholder="Type or paste the hex" aria-label="Hex address"></div>' +
       '<div class="gr-galrow"><label class="gr-lbl" for="grGal">Galaxy</label><select id="grGal" translate="no"></select></div>' +
       '<div class="gr-planet" id="grPlanet" hidden></div>' +
-      '<div class="gr-galpop" id="grGalPop" role="alert" hidden><b>&#9888; Galaxy unavailable</b><span>Please choose from the dropdown list.</span><small id="grGalPopNow"></small><button type="button" class="gr-galpop-x" id="grGalPopX" aria-label="Dismiss">&times;</button></div>' +
+      '<div class="gr-galpop" id="grGalPop" role="alert" hidden><b><img src="' + ICONS + 'ci-alert.webp?v=20261201" alt="Warning" width="16" height="16" style="vertical-align:-3px;margin-right:5px"> Galaxy unavailable</b><span>Please choose from the dropdown list.</span><small id="grGalPopNow"></small><button type="button" class="gr-galpop-x" id="grGalPopX" aria-label="Dismiss">&times;</button></div>' +
       '<div class="gr-actions">' +
       '<a class="gr-btn primary" id="grMap" target="_blank" rel="noopener">Open on Galactic Map &rarr;</a>' +
       '<div class="gr-actrow"><a class="gr-btn" id="grHub" target="_blank" rel="noopener">Dial on the Hub</a>' +
@@ -542,7 +542,7 @@
       '<div class="gr-zoom" id="grZoomRow"><span aria-hidden="true">&minus;</span><input type="range" id="grZoom" min="1" max="3" step="0.1" value="1" aria-label="Zoom"><span aria-hidden="true">+</span><b id="grZoomV" translate="no">1.0&times;</b></div>' +
       '<div class="gr-live-bar"><div class="gr-live-side">' +
       '<button type="button" class="gr-lbtn" id="grTorch" aria-pressed="false" hidden><span aria-hidden="true">&#128294;</span><span>Torch</span></button>' +
-      '<button type="button" class="gr-lbtn" id="grTimer" aria-pressed="false"><span aria-hidden="true">&#9201;</span><span>3s timer</span></button></div>' +
+      '<button type="button" class="gr-lbtn" id="grTimer" aria-pressed="false"><span><img class="ci" src="' + ICONS + 'ci-hourglass.webp?v=20261201" alt="Timer" width="20" height="20" style="filter:saturate(.8) brightness(.88)"></span><span>3s timer</span></button></div>' +
       '<button type="button" class="gr-shutter" id="grShutter" aria-label="Snap" title="Snap"><i></i></button>' +
       '<div class="gr-live-side gr-right"><button type="button" class="gr-lbtn" id="grLiveX"><span aria-hidden="true">&times;</span><span>Cancel</span></button></div></div></div></div>' +
       '<div class="gr-pick" id="grPick" hidden><div class="gr-pick-box"><div class="gr-lbl">Pick the right glyph</div><div class="gr-pick-grid" id="grPickGrid"></div><button class="gr-btn" type="button" id="grPickX">Cancel</button></div></div>';
