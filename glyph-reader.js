@@ -602,6 +602,19 @@
     // on the map's server). A traveller's own edit on the Galactic Map wins over Almanac data.
     var planetEl = box.querySelector("#grPlanet"), planetFor = "", ALM_CACHE = {};
     function pEl(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+    // 2026-12-01: Xenodex pets lookup (xenodex-pets.json next to the page: [id, name, hex12 or "", galaxy index or -1, planet name]).
+    var XEN = "https://xenodexnomanssky.fun/", XEN_P = null;
+    function xenPets() {
+      if (!XEN_P) XEN_P = fetch(CFG.petsUrl || "/xenodex-pets.json").then(function (r) { return r.ok ? r.json() : { p: [] }; }).then(function (d) { return d.p || []; }).catch(function () { return []; });
+      return XEN_P;
+    }
+    function petsFor(list, hex, g, names) {
+      var ns = names.map(function (x) { return String(x || "").trim().toLowerCase(); }).filter(Boolean);
+      return list.filter(function (m) {
+        if (m[2]) return m[2] === String(hex).toUpperCase() && (m[3] < 0 || m[3] === Number(g));
+        return m[4] && m[3] === Number(g) && ns.indexOf(String(m[4]).trim().toLowerCase()) >= 0;
+      });
+    }
     function planetTile(hex, g) {
       if (!planetEl) return;
       if (!hex) { planetFor = ""; planetEl.hidden = true; planetEl.textContent = ""; return; }
@@ -643,6 +656,24 @@
         c.appendChild(document.createTextNode("Data: "));
         var al = pEl("a", "NMS Almanac"); al.href = "https://nmsalmanac.com"; al.target = "_blank"; al.rel = "noopener";
         c.appendChild(al); t.appendChild(c);
+        // 2026-12-01 (Tony, agreed with Belchior): a pet at this address (or on a planet of this name, for pets
+        // Xenodex has no address for) gets Xenodex's credit and a link to its card. Pet pictures are theirs.
+        var petEl = pEl("div", null, "gr-planet-c gr-planet-pet"); petEl.hidden = true; t.appendChild(petEl);
+        xenPets().then(function (list) {
+          if (planetFor !== k) return;
+          var hits = petsFor(list, hex, g, [name, body.gameName, body.name]);
+          if (!hits.length) return;
+          petEl.appendChild(document.createTextNode("Pet: "));
+          hits.slice(0, 3).forEach(function (m, n) {
+            if (n) petEl.appendChild(document.createTextNode(" · "));
+            var pa = pEl("a", (m[1] || "Pet") + " #" + m[0]); pa.href = XEN + "?tab=pets&id=" + m[0]; pa.target = "_blank"; pa.rel = "noopener"; pa.setAttribute("translate", "no");
+            petEl.appendChild(pa);
+          });
+          if (hits.length > 3) petEl.appendChild(document.createTextNode(" +" + (hits.length - 3)));
+          petEl.appendChild(document.createTextNode(" · ")); petEl.appendChild(document.createTextNode("Data: "));
+          var xa = pEl("a", "Xenodex"); xa.href = XEN + "?tab=pets"; xa.target = "_blank"; xa.rel = "noopener"; xa.setAttribute("translate", "no");
+          petEl.appendChild(xa); petEl.hidden = false;
+        });
         planetEl.appendChild(t);
         planetEl.appendChild(gl);
         // 2026-10-24 (Tony): the Almanac's own 1200x630 card picture (disc, name, facts, galaxy, glyphs).
@@ -783,6 +814,11 @@
           else if (row.unsure) m.appendChild(pEl("div", row.unsure + " glyph" + (row.unsure > 1 ? "s" : "") + " marked amber. Tap Check.", "gr-bsub gr-bwarn"));
           if (row.planet && row.planet !== "none") m.appendChild(pEl("div", (row.planet.name || "Unnamed") + (row.planet.desc ? " · " + row.planet.desc : ""), "gr-bsub gr-bplanet"));
           else if (row.planet === "none") m.appendChild(pEl("div", "No planet in the Almanac at this address.", "gr-bsub"));
+          if (row.pets && row.pets.length) {
+            var pl2 = pEl("div", "Pet: ", "gr-bsub gr-bpet");
+            row.pets.slice(0, 2).forEach(function (pt, n) { if (n) pl2.appendChild(document.createTextNode(" · ")); var pa = pEl("a", (pt[1] || "Pet") + " #" + pt[0]); pa.href = XEN + "?tab=pets&id=" + pt[0]; pa.target = "_blank"; pa.rel = "noopener"; pa.setAttribute("translate", "no"); pl2.appendChild(pa); });
+            m.appendChild(pl2);
+          }
         } else if (row.st !== "reading") m.appendChild(pEl("div", "Tap Check, then drag a box round the 12 glyphs.", "gr-bsub gr-bwarn"));
         d.appendChild(m);
         if (row.st !== "reading") {
@@ -796,7 +832,11 @@
         }
         batchEl.appendChild(d);
       });
-      var cr = pEl("div", "Planet data: ", "gr-bcredit"); var al = pEl("a", "NMS Almanac"); al.href = "https://nmsalmanac.com"; al.target = "_blank"; al.rel = "noopener"; cr.appendChild(al); batchEl.appendChild(cr);
+      var cr = pEl("div", "Planet data: ", "gr-bcredit"); var al = pEl("a", "NMS Almanac"); al.href = "https://nmsalmanac.com"; al.target = "_blank"; al.rel = "noopener"; cr.appendChild(al);
+      if (rows.some(function (r) { return r.pets && r.pets.length; })) {
+        cr.appendChild(document.createTextNode(" · ")); cr.appendChild(document.createTextNode("Pet data: ")); var xa = pEl("a", "Xenodex"); xa.href = XEN + "?tab=pets"; xa.target = "_blank"; xa.rel = "noopener"; xa.setAttribute("translate", "no"); cr.appendChild(xa);
+      }
+      batchEl.appendChild(cr);
     }
     function pump() {
       if (bBusy || !bQueue.length) { bRender(); return; }
@@ -832,6 +872,10 @@
           var body = null; ((a && a.bodies) || []).forEach(function (b) { if (b.p === P) body = b; });
           row.planet = body ? { name: body.name, desc: body.desc } : (a && a.ok && a.found === false ? "none" : null);
           bRender();
+          xenPets().then(function (list) {
+            var hits = petsFor(list, hex, row.g, [body && body.name, body && body.gameName]);
+            if (hits.length) { row.pets = hits; bRender(); }
+          });
         });
     }
     function bCheck(row) {
