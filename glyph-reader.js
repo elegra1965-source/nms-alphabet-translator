@@ -541,7 +541,7 @@
       '<div class="gr-live-status" id="grLiveStatus">Starting camera…</div>' +
       '<div class="gr-zoom" id="grZoomRow"><span aria-hidden="true">&minus;</span><input type="range" id="grZoom" min="1" max="3" step="0.1" value="1" aria-label="Zoom"><span aria-hidden="true">+</span><b id="grZoomV" translate="no">1.0&times;</b></div>' +
       '<div class="gr-live-bar"><div class="gr-live-side">' +
-      '<button type="button" class="gr-lbtn" id="grTorch" aria-pressed="false" hidden><span aria-hidden="true">&#128294;</span><span>Torch</span></button>' +
+      '<button type="button" class="gr-lbtn" id="grTorch" aria-pressed="false" hidden><span><img class="ci" src="' + ICONS + 'ci-torch.webp?v=20261201" alt="Torch" width="20" height="20" style="filter:saturate(.8) brightness(.88)"></span><span>Torch</span></button>' +
       '<button type="button" class="gr-lbtn" id="grTimer" aria-pressed="false"><span><img class="ci" src="' + ICONS + 'ci-hourglass.webp?v=20261201" alt="Timer" width="20" height="20" style="filter:saturate(.8) brightness(.88)"></span><span>3s timer</span></button></div>' +
       '<button type="button" class="gr-shutter" id="grShutter" aria-label="Snap" title="Snap"><i></i></button>' +
       '<div class="gr-live-side gr-right"><button type="button" class="gr-lbtn" id="grLiveX"><span aria-hidden="true">&times;</span><span>Cancel</span></button></div></div></div></div>' +
