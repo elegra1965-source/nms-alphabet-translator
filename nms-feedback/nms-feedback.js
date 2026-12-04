@@ -79,6 +79,8 @@
 '#fbDlg .fb-stars{display:flex;gap:4px}' +
 '#fbDlg .fb-stars button{background:none;border:0;padding:2px 3px;font-size:1.6rem;line-height:1;color:rgba(207,224,240,.25);cursor:pointer}' +
 '#fbDlg .fb-stars button.on{color:var(--fgold);text-shadow:0 0 8px rgba(240,165,0,.5)}' +
+'#fbDlg .fb-stars button img{width:28px;height:28px;display:block;object-fit:contain;opacity:.3;filter:grayscale(1)}' +
+'#fbDlg .fb-stars button.on img{opacity:1;filter:none}' +
 '#fbDlg .fb-ta,#fbDlg .fb-in{display:block;width:100%;margin:0;background:var(--fhud);border:1px solid var(--fbs);border-radius:6px;color:var(--fw);font-family:var(--fbody);font-size:1rem;padding:10px 12px;box-shadow:none}' +
 '#fbDlg .fb-ta{min-height:96px;resize:vertical}' +
 '#fbDlg .fb-ta:focus,#fbDlg .fb-in:focus{outline:none;border-color:var(--fc)}' +
@@ -94,7 +96,8 @@
 '#fbDlg .fb-send{width:100%;padding:14px;border-radius:8px;border:0;background:var(--fc);color:var(--fon);font-family:var(--fdisp);font-size:.74rem;font-weight:700;letter-spacing:2px;cursor:pointer}' +
 '#fbDlg .fb-send:disabled{opacity:.4;cursor:default}' +
 '#fbDlg .fb-done{text-align:center;padding:18px 4px 6px;display:flex;flex-direction:column;gap:10px;align-items:center}' +
-'#fbDlg .fb-done .tick{width:56px;height:56px;border:2px solid var(--fc);border-radius:50%;display:grid;place-items:center;color:var(--fc);font-size:1.6rem;box-shadow:0 0 18px rgba(0,229,255,.35)}' +
+'#fbDlg .fb-done .tick{width:56px;height:56px;display:grid;place-items:center;color:var(--fc);font-size:1.6rem}' +
+'#fbDlg .fb-done .tick img{width:56px;height:56px;object-fit:contain}' +
 '#fbDlg .fb-done h3{margin:0;font-family:var(--fdisp);font-size:.95rem;letter-spacing:3px;color:var(--fw)}' +
 '#fbDlg .fb-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}' +
 '#fbDlg .fb-btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:8px;border:1px solid var(--fb);background:var(--fpanel);color:var(--fw);font-family:var(--fdisp);font-size:.64rem;font-weight:700;letter-spacing:1.5px;cursor:pointer}' +
@@ -149,7 +152,7 @@
           '<p class="fb-err" id="fbErr" role="alert" hidden></p>' +
           '<button type="submit" class="fb-send" id="fbSend" disabled data-t="SEND"></button>' +
         '</form>' +
-        '<div class="fb-done" id="fbDone" hidden><div class="tick" aria-hidden="true">✓</div><h3 data-t="TRANSMISSION RECEIVED"></h3>' +
+        '<div class="fb-done" id="fbDone" hidden><div class="tick" aria-hidden="true"><img src="' + BASE + 'fb-ico-tick.webp?v=20261201" srcset="' + BASE + 'fb-ico-tick@2x.webp?v=20261201 2x" alt="Sent" width="56" height="56"></div><h3 data-t="TRANSMISSION RECEIVED"></h3>' +
           '<p class="fb-note" data-t="Thanks, traveller. Your feedback has been sent."></p>' +
           '<div class="fb-row"><button type="button" class="fb-btn" id="fbAgain" data-t="SEND ANOTHER"></button><button type="button" class="fb-btn" id="fbDoneClose" data-t="CLOSE"></button></div></div>' +
         '<div class="fb-done" id="fbSlow" hidden><div class="tick" aria-hidden="true">…</div><h3 data-t="SIGNAL QUEUED"></h3>' +
@@ -167,7 +170,7 @@
       l.appendChild(i); l.appendChild(s); $('fbTools').appendChild(l);
     });
     for (var k = 1; k <= 5; k++) {
-      var sb = el('button', null, '★'); sb.type = 'button'; sb.dataset.s = k; sb.setAttribute('aria-pressed', 'false');
+      var sb = el('button'); sb.innerHTML = '<img src="' + BASE + 'fb-ico-star.webp?v=20261201" srcset="' + BASE + 'fb-ico-star@2x.webp?v=20261201 2x" alt="Star" width="28" height="28">'; sb.type = 'button'; sb.dataset.s = k; sb.setAttribute('aria-pressed', 'false');
       $('fbStars').appendChild(sb);
     }
 
