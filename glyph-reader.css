@@ -183,3 +183,6 @@
 .gr-bmini.gr-gold{border-color:#f0a500;color:#f0a500}
 @keyframes grPulse{0%,100%{box-shadow:0 0 0 0 rgba(240,165,0,.5)}50%{box-shadow:0 0 10px 3px rgba(240,165,0,.45)}}
 @media (prefers-reduced-motion:reduce){.gr-pulse{animation:none}}
+
+.gr-planet-pet a,.gr-bpet a,.gr-bcredit a{display:inline-block;padding:8px 4px;margin:-6px -2px;text-decoration:underline}
+.gr-newpage{font-size:11px;opacity:.75}
