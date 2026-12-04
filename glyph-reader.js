@@ -681,7 +681,7 @@
         if (body.card) {
           var cb = pEl("button", null, "gr-btn gr-planet-card"); cb.type = "button";
           var ci = pEl("span", ""); ci.setAttribute("aria-hidden", "true"); var cim = document.createElement("img"); cim.src = (CFG.cameraIcon || "/nms-ci/ci-camera.webp") + "?v=20261120"; cim.alt = ""; cim.width = 18; cim.height = 18; cim.style.cssText = "width:18px;height:18px;vertical-align:middle;margin-right:6px"; ci.appendChild(cim);
-          cb.appendChild(ci); cb.appendChild(pEl("span", "Planet card"));
+          cb.appendChild(ci); cb.appendChild(pEl("span", "Share planet card"));
           cb.addEventListener("click", function () {
             if (navigator.share) { navigator.share({ title: name || "Planet", text: (name || "Planet") + " · " + hex, url: body.card }).catch(function () {}); }
             else window.open(body.card, "_blank", "noopener");
