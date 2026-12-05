@@ -26,6 +26,7 @@
    - First visit: if the phone's language is one we have, it is offered once
      ("¿Ver en español?"). The page never switches by itself.
    - Any element with data-lang-btn opens the language list.
+   - Languages (2026-10-31): en es de nl pl fr pt-BR it ru uk zh-CN ja ko.
    - Polish (and other Latin Extended) letters that Orbitron / Share Tech Mono
      lack are drawn with Chakra Petch / JetBrains Mono (fonts/, OFL licence),
      only for those letters, downloaded only when a page shows one.
@@ -37,7 +38,8 @@
   if(window.NMS_SET_LANG) return;
   var LANGS = [
     ['en','English'], ['es','Español'], ['de','Deutsch'], ['nl','Nederlands'],
-    ['pl','Polski'], ['fr','Français'], ['pt-BR','Português (Brasil)'], ['it','Italiano']
+    ['pl','Polski'], ['fr','Français'], ['pt-BR','Português (Brasil)'], ['it','Italiano'],
+    ['ru','Русский'], ['uk','Українська'], ['zh-CN','简体中文'], ['ja','日本語'], ['ko','한국어']
   ];
   var OFFER = {
     es:['¿Ver en español?','SÍ','NO, GRACIAS'],
@@ -46,7 +48,12 @@
     pl:['Wyświetlić po polsku?','TAK','NIE, DZIĘKUJĘ'],
     fr:['Afficher en français ?','OUI','NON, MERCI'],
     'pt-BR':['Ver em português?','SIM','NÃO, OBRIGADO'],
-    it:['Visualizzare in italiano?','SÌ','NO, GRAZIE']
+    it:['Visualizzare in italiano?','SÌ','NO, GRAZIE'],
+    ru:['Показать на русском?','ДА','НЕТ, СПАСИБО'],
+    uk:['Показати українською?','ТАК','НІ, ДЯКУЮ'],
+    'zh-CN':['以简体中文显示？','好的','不用了'],
+    ja:['日本語で表示しますか？','はい','いいえ'],
+    ko:['한국어로 보시겠어요?','예','아니요']
   };
   var UI = { /* the picker's own words, so it works before any pack loads */
     en:['LANGUAGE','Remembers your language on this device and on every NMS Hub site. Names, glyphs and addresses stay as they are.'],
@@ -56,9 +63,14 @@
     pl:['JĘZYK','Zapamiętuje Twój język na tym urządzeniu i na każdej stronie NMS Hub. Nazwy, glify i adresy pozostają bez zmian.'],
     fr:['LANGUE','Mémorise ta langue sur cet appareil et sur tous les sites NMS Hub. Les noms, glyphes et adresses restent tels quels.'],
     'pt-BR':['IDIOMA','Lembra seu idioma neste dispositivo e em todos os sites do NMS Hub. Nomes, glifos e endereços continuam como estão.'],
-    it:['LINGUA','Ricorda la tua lingua su questo dispositivo e su tutti i siti NMS Hub. Nomi, glifi e indirizzi restano come sono.']
+    it:['LINGUA','Ricorda la tua lingua su questo dispositivo e su tutti i siti NMS Hub. Nomi, glifi e indirizzi restano come sono.'],
+    ru:['ЯЗЫК','Запоминает твой язык на этом устройстве и на всех сайтах NMS Hub. Названия, глифы и адреса не меняются.'],
+    uk:['МОВА','Запам’ятовує твою мову на цьому пристрої та на всіх сайтах NMS Hub. Назви, гліфи й адреси не змінюються.'],
+    'zh-CN':['语言','在此设备和所有 NMS Hub 网站上记住你的语言。名称、字形和地址保持不变。'],
+    ja:['言語','この端末とすべての NMS Hub サイトで言語を記憶します。名前・グリフ・アドレスはそのままです。'],
+    ko:['언어','이 기기와 모든 NMS Hub 사이트에서 언어를 기억해요. 이름, 글리프, 주소는 그대로 유지돼요.']
   };
-  var PACK_V = '5';
+  var PACK_V = '6';
   var K = 'nms_lang', host = location.hostname;
   var CODES = LANGS.map(function(l){ return l[0]; });
   var SELF = (document.currentScript && document.currentScript.src) || location.href;
@@ -68,6 +80,7 @@
     if(!c) return '';
     c = String(c);
     if(/^pt/i.test(c)) return 'pt-BR';
+    if(/^zh/i.test(c)) return 'zh-CN';
     c = c.slice(0,2).toLowerCase();
     return CODES.indexOf(c) >= 0 ? c : '';
   }
@@ -106,17 +119,25 @@
   /* ---------- styles: Polish letters + picker ---------- */
   var FB; try{ FB = new URL('fonts/', SELF).href; }catch(e){ FB = 'fonts/'; }
   var EXT = 'unicode-range:U+0100-024F,U+1E00-1EFF;font-display:swap;';
+  /* Cyrillic (ru / uk): Orbitron, Share Tech Mono and Rajdhani have none -> Tektur / JetBrains Mono / Play (OFL).
+     Chinese, Japanese and Korean use the device's own fonts (the browser falls back by itself; <html lang> picks the right shapes). */
+  var CYR = 'unicode-range:U+0400-045F,U+0490-0491,U+2116;font-display:swap;';
   var st = document.createElement('style');
   st.textContent =
     "@font-face{font-family:'Orbitron';font-weight:100 500;" + EXT + "src:url(" + FB + "chakra-petch-latin-ext-500.woff2) format('woff2')}" +
     "@font-face{font-family:'Orbitron';font-weight:600 900;" + EXT + "src:url(" + FB + "chakra-petch-latin-ext-700.woff2) format('woff2')}" +
     "@font-face{font-family:'Share Tech Mono';font-weight:100 900;" + EXT + "src:url(" + FB + "jetbrains-mono-latin-ext-400.woff2) format('woff2')}" +
+    "@font-face{font-family:'Orbitron';font-weight:100 500;" + CYR + "src:url(" + FB + "tektur-cyrillic-500.woff2) format('woff2')}" +
+    "@font-face{font-family:'Orbitron';font-weight:600 900;" + CYR + "src:url(" + FB + "tektur-cyrillic-700.woff2) format('woff2')}" +
+    "@font-face{font-family:'Share Tech Mono';font-weight:100 900;" + CYR + "src:url(" + FB + "jetbrains-mono-cyrillic-400.woff2) format('woff2')}" +
+    "@font-face{font-family:'Rajdhani';font-weight:100 500;" + CYR + "src:url(" + FB + "play-cyrillic-400.woff2) format('woff2')}" +
+    "@font-face{font-family:'Rajdhani';font-weight:600 900;" + CYR + "src:url(" + FB + "play-cyrillic-700.woff2) format('woff2')}" +
     'html.lang-wait body{visibility:hidden}' +
     '#nmsLangPop{position:fixed;z-index:2147483000;width:min(270px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:rgba(6,12,20,.97);border:1px solid rgba(0,229,255,.45);border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 24px rgba(0,229,255,.15);padding:10px;font-family:Rajdhani,system-ui,sans-serif;color:#cfe0f0;text-align:left;letter-spacing:normal;text-transform:none}' +
     '#nmsLangPop[hidden]{display:none}' +
     '#nmsLangPop h3{margin:2px 6px 8px;font:700 .7rem/1 "Share Tech Mono",monospace;letter-spacing:3px;color:#00e5ff}' +
     '#nmsLangPop ul{list-style:none;margin:0;padding:0}' +
-    '#nmsLangPop button.o{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:0;border-radius:6px;background:none;color:#e6f2ff;font:600 1.05rem/1.1 Rajdhani,system-ui,sans-serif;text-align:left;cursor:pointer;letter-spacing:normal;text-transform:none}' +
+    '#nmsLangPop button.o{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;border:0;border-radius:6px;background:none;color:#e6f2ff;font:600 1rem/1.1 Rajdhani,system-ui,sans-serif;text-align:left;cursor:pointer;letter-spacing:normal;text-transform:none}' +
     '#nmsLangPop button.o:hover,#nmsLangPop button.o:focus-visible{background:rgba(0,229,255,.1);outline:none}' +
     '#nmsLangPop button.o[aria-checked="true"]{background:rgba(0,229,255,.14);color:#fff}' +
     '#nmsLangPop button.o small{font:.68rem "Share Tech Mono",monospace;letter-spacing:2px;color:#7f98ad}' +
@@ -294,7 +315,7 @@
   }
 
   /* ---------- switching ---------- */
-  function codeLabel(c){ return c === 'pt-BR' ? 'PT' : c.toUpperCase(); }
+  function codeLabel(c){ return c === 'pt-BR' ? 'PT' : c === 'zh-CN' ? 'ZH' : c.toUpperCase(); }
   function apply(){
     document.documentElement.lang = cur === 'en' ? 'en' : cur;
     document.querySelectorAll('[data-lang-code]').forEach(function(b){ b.textContent = codeLabel(cur); });

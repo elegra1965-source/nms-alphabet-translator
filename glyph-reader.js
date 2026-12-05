@@ -443,43 +443,160 @@
     tessP.catch(function () { tessP = null; });
     return tessP;
   }
+  // language packs for the other scripts: same CDN and same way as the English one, fetched only when a picture has no readable Latin label
+  var extraW = null, extraL = "";
+  function ocrWorkerFor(lang) {
+    if (lang === "eng") return ocrWorker();
+    if (extraW && extraL === lang) return extraW;
+    var prev = extraW; extraL = lang;
+    extraW = ocrWorker().then(function () { if (prev) prev.then(function (w) { w.terminate(); }, function () {}); return window.Tesseract.createWorker(lang, 1, TESS.opts || {}); });
+    extraW.catch(function () { extraW = null; extraL = ""; });
+    return extraW;
+  }
+  function extraLangs() {
+    var l = ""; try { l = (window.NMS_LANG && window.NMS_LANG()) || ""; } catch (e) {} l = String(l || navigator.language || "");
+    var first = /^(ru|uk)/i.test(l) ? "rus" : /^ja/i.test(l) ? "jpn" : /^ko/i.test(l) ? "kor" : /^zh.*(tw|hk|hant)/i.test(l) ? "chi_tra" : /^zh/i.test(l) ? "chi_sim" : "";
+    var all = ["rus", "jpn", "kor", "chi_sim", "chi_tra"];
+    return first ? [first].concat(all.filter(function (x) { return x !== first; })) : all;
+  }
   function lev(a, b) {
     var d = []; for (var i = 0; i <= a.length; i++) { d[i] = [i]; for (var j = 1; j <= b.length; j++) d[i][j] = i ? Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; }
     return d[a.length][b.length];
   }
-  function galaxyInText(text, names) {
-    var T = " " + text.toUpperCase().replace(/[^A-Z0-9]+/g, " ") + " ", hit = -1, len = 0;
-    names.forEach(function (n, i) { var N = n.toUpperCase().replace(/[^A-Z0-9]+/g, " "); if (N.length > len && T.indexOf(" " + N + " ") >= 0) { hit = i; len = N.length; } });
-    if (hit >= 0) return hit;
-    // "12. Name" with a slightly misread name: the number decides, the name must be close
-    var re = /\b(\d{1,3})\s*[.\-:·]?\s+([A-Za-z][A-Za-z']{3,})/g, m;
-    while ((m = re.exec(text))) {
-      var n = +m[1] - 1; if (n < 0 || n > 255) continue;
-      var want = names[n].toUpperCase().split(" ")[0], got = m[2].toUpperCase();
-      if (lev(want, got) <= Math.max(1, Math.floor(want.length / 4))) return n;
+  /* ---- galaxy name matching, v2 (all game languages) ----
+     The game writes the galaxy under the 12 glyphs as a template: "<Galaxy word> <name>" ("Galáxia de Eissentam").
+     Galaxies 1 to 5 have their own translated names. Names 6 to 256 are generated and mostly stay Latin letters.
+     Names are matched in this order: (1) the game's own names for galaxies 1-5 in every game language,
+     (2) Latin names, exact then close, (3) names written in Cyrillic / kana / Hangul, sounded out to Latin and matched by sound.
+     When nothing is clearly the best match it returns -1 and the page asks the visitor to pick (never a silent wrong guess). */
+  var GAL5 = {"english":["Euclid Galaxy","Hilbert Dimension","Calypso Galaxy","Hesperius Dimension","Hyades Galaxy"],"brazilianportuguese":["Galáxia de Euclides","Dimensão de Hilbert","Galáxia de Calipso","Dimensão de Hesperius","Galáxia das Híades"],"portuguese":["Galáxia Euclides","Dimensão Hilbert","Galáxia Calipso","Dimensão Hesperius","Galáxia Hiades"],"dutch":["Euclides-sterrenstelsel","Hilbert-dimensie","Kalypso-sterrenstelsel","Hesperius-dimensie","Hyaden-sterrenstelsel"],"french":["Galaxie Euclide","Dimension Hilbert","Galaxie Calypso","Dimension Hespéris","Galaxie Hyades"],"german":["Euklid-Galaxie","Hilbert-Dimension","Calypso-Galaxie","Hesperos-Dimension","Hyaden-Galaxie"],"italian":["Galassia di Euclide","Galassia di Hilbert","Galassia di Calipso","Dimensione di Esperide","Galassia delle Iadi"],"spanish":["Galaxia de Euclides","Dimensión de Hilbert","Galaxia de Calipso","Dimensión de Hespérides","Galaxia de Híades"],"polish":["Galaktyka Euklidesa","Wymiar Hilberta","Galaktyka Kalipso","Wymiar Hesperosa","Galaktyka Hiad"],"russian":["Евклидова галактика","Гильбертово измерение","Галактика Калипсо","Измерение Гесперы","Галактика Гиад"],"japanese":["ユークリッド銀河","ヒルベルト次元","カリプソ銀河","ヘスペリス次元","ヒヤデス銀河"],"korean":["유클리드 은하계","힐버트 차원","칼립소 은하계","헤스페리우스 차원","히아데스 은하계"],"simplifiedchinese":["欧几里得星系","希尔伯特维度","卡吕普索星系","赫斯珀洛斯维度","许阿得斯星系"],"traditionalchinese":["歐幾里得銀河系","希伯特維度","卡呂普索銀河系","赫斯珀洛斯維度","海亞蒂絲銀河系"]};
+  // site language code -> game language (for showing the name of galaxies 1-5 in the visitor's own language)
+  var GAL_SITE2GAME = { en: "english", de: "german", es: "spanish", fr: "french", it: "italian", nl: "dutch", pl: "polish", "pt-BR": "brazilianportuguese", ru: "russian", uk: "russian", ja: "japanese", ko: "korean", "zh-CN": "simplifiedchinese" };
+  // words of the "<Galaxy> <name>" templates in every game language (dropped before the name is matched)
+  var GAL_STOP = " galaxy galaxie galaxia galaxias galassia galaktyka galaktik galaxis galáxia sterrenstelsel dimension dimensão dimensión dimensie dimensione wymiar de di das delle von van of du des галактика измерение ";
+  function galNorm(s) {
+    return String(s).replace(/[À-ɏ]+/g, function (c) { return c.normalize("NFD").replace(/[̀-ͯ]/g, ""); }).toLowerCase()
+      .replace(/(銀河系|銀河|星系|은하계|은하)/g, " $1 ")
+      .replace(/[^a-z0-9Ѐ-ӿ぀-ヿ㐀-鿿가-힯]+/g, " ").trim();
+  }
+  var GAL5N = null;
+  function gal5norm() {
+    if (GAL5N) return GAL5N;
+    GAL5N = []; var seen = {};
+    Object.keys(GAL5).forEach(function (g) { GAL5[g].forEach(function (n, i) { var k = galNorm(n); if (!seen[k]) { seen[k] = 1; GAL5N.push([k, i]); } }); });
+    return GAL5N;
+  }
+  // name shown for galaxy i (0-based): galaxies 1-5 in the visitor's own language when the game has it, otherwise the English name
+  function galName(i, names, siteLang) { var g = siteLang === "en" ? "" : GAL_SITE2GAME[siteLang || ""]; return i < 5 && g && GAL5[g] ? GAL5[g][i] : names[i]; }
+  // sounding out names written in other scripts
+  var CYR = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "kh", ц: "ts", ч: "ch", ш: "sh", щ: "sh", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya", і: "i", ї: "yi", є: "ye", ґ: "g" };
+  var KANA = { "ア": "a", "イ": "i", "ウ": "u", "エ": "e", "オ": "o", "カ": "ka", "キ": "ki", "ク": "ku", "ケ": "ke", "コ": "ko", "ガ": "ga", "ギ": "gi", "グ": "gu", "ゲ": "ge", "ゴ": "go", "サ": "sa", "シ": "shi", "ス": "su", "セ": "se", "ソ": "so", "ザ": "za", "ジ": "ji", "ズ": "zu", "ゼ": "ze", "ゾ": "zo", "タ": "ta", "チ": "chi", "ツ": "tsu", "テ": "te", "ト": "to", "ダ": "da", "ヂ": "ji", "ヅ": "zu", "デ": "de", "ド": "do", "ナ": "na", "ニ": "ni", "ヌ": "nu", "ネ": "ne", "ノ": "no", "ハ": "ha", "ヒ": "hi", "フ": "fu", "ヘ": "he", "ホ": "ho", "バ": "ba", "ビ": "bi", "ブ": "bu", "ベ": "be", "ボ": "bo", "パ": "pa", "ピ": "pi", "プ": "pu", "ペ": "pe", "ポ": "po", "マ": "ma", "ミ": "mi", "ム": "mu", "メ": "me", "モ": "mo", "ヤ": "ya", "ユ": "yu", "ヨ": "yo", "ラ": "ra", "リ": "ri", "ル": "ru", "レ": "re", "ロ": "ro", "ワ": "wa", "ヲ": "o", "ン": "n", "ヴ": "vu", "ー": "" };
+  var KSMALL = { "ャ": "ya", "ュ": "yu", "ョ": "yo", "ァ": "a", "ィ": "i", "ゥ": "u", "ェ": "e", "ォ": "o" };
+  var HL = "g kk n d tt r m b pp s ss  j jj ch k t p h".split(" "), HV = "a ae ya yae eo e yeo ye o wa wae oe yo u wo we wi yu eu ui i".split(" "), HT = ["", "g", "kk", "gs", "n", "nj", "nh", "d", "l", "lg", "lm", "lb", "ls", "lt", "lp", "lh", "m", "b", "bs", "s", "ss", "ng", "j", "ch", "k", "t", "p", "h"];
+  function galSound(s) {
+    var out = "", i, c, k;
+    s = String(s).toLowerCase();
+    for (i = 0; i < s.length; i++) {
+      c = s.charAt(i); k = c.charCodeAt(0);
+      if (CYR[c] != null) out += CYR[c];
+      else if (k >= 0x30a1 && k <= 0x30fc || k >= 0x3041 && k <= 0x3096) {
+        if (k >= 0x3041 && k <= 0x3096) c = String.fromCharCode(k + 0x60);   // hiragana -> katakana
+        if (c === "ッ") { out += "\u0001"; continue; }
+        if (KSMALL[c]) { out = out.replace(/[aiueo]$/, "") + KSMALL[c].replace(/^y/, out.slice(-2, -1) === "h" || /[sj]h?i?$/.test(out) ? "" : "y"); continue; }
+        var r = KANA[c] != null ? KANA[c] : ""; if (out.slice(-1) === "\u0001") { out = out.slice(0, -1) + r.charAt(0); }
+        out += r;
+      } else if (k >= 0xac00 && k <= 0xd7a3) { k -= 0xac00; out += HL[Math.floor(k / 588)] + HV[Math.floor(k % 588 / 28)] + HT[k % 28]; }
+      else if (/[a-z0-9]/.test(c)) out += c;
+      else out += " ";
     }
-    return -1;
+    return out;
+  }
+  // a rough "how it sounds" skeleton so spellings in different scripts line up (Ickjamatew ~ Икьямэтью ~ イクジャマテュウ)
+  function galSkel(s) {
+    return String(s).toLowerCase().replace(/ck/g, "k").replace(/ph/g, "f").replace(/[cq]/g, "k").replace(/x/g, "ks").replace(/l/g, "r").replace(/v/g, "b").replace(/[dg]h/g, "$1").replace(/z/g, "s").replace(/ts|ch|sh|zh/g, "s").replace(/ng/g, "n").replace(/[aeiouywhj\s\u0001]/g, "").replace(/(.)\1+/g, "$1");
+  }
+  var GAL_LAT = null;
+  function galLatin(names) {
+    if (GAL_LAT && GAL_LAT.n === names) return GAL_LAT.v;
+    var v = names.map(function (n, i) { var w = galNorm(n).split(" ")[0]; return { i: i, w: w, sk: galSkel(w) }; });
+    GAL_LAT = { n: names, v: v }; return v;
+  }
+  function galaxyInText(text, names) {
+    var lines = String(text).split(/\n+/).map(galNorm).filter(Boolean), all = lines.join(" "), best, i, j;
+    if (!all) return -1;
+    var N5 = gal5norm();
+    // 1) the game's own names for galaxies 1-5, in any game language (whole label, tolerant of a letter or two)
+    for (i = 0; i < N5.length; i++) { if (N5[i][0].length >= 5 && (" " + all + " ").indexOf(" " + N5[i][0] + " ") >= 0) return N5[i][1]; }
+    // 2) Latin names: exact words first (6-256 are generated, so they are Latin in most languages), then close spellings
+    var lat = galLatin(names), tokens = all.split(" ").filter(function (t) { return t.length >= 4 && /^[a-z]+$/.test(t) && GAL_STOP.indexOf(" " + t + " ") < 0; });
+    for (j = 0; j < tokens.length; j++) for (i = 0; i < lat.length; i++) if (tokens[j] === lat[i].w) return i;
+    var cands = [];
+    lines.forEach(function (L) {
+      N5.forEach(function (p) {
+        var F = p[0], tol = /[a-z]/.test(F) ? Math.floor(F.length / 7) : 1; if (F.length < 6 || tol < 1) return;
+        for (var w = F.length - 1; w <= F.length + 1; w++) for (var s = 0; s + w <= L.length; s++) { var d = lev(F, L.substr(s, w)); if (d <= tol) cands.push([d, p[1]]); }
+      });
+    });
+    if (cands.length) { cands.sort(function (a, b) { return a[0] - b[0]; }); if (cands.every(function (c) { return c[1] === cands[0][1]; }) || cands[0][0] < cands[1][0]) return cands[0][1]; }
+    var re = /\b(\d{1,3})\s*[.\-:·]?\s+([A-Za-z][A-Za-z']{3,})/g, m;     // "12. Name" with a slightly misread name: the number decides, the name must be close
+    while ((m = re.exec(text))) { var n = +m[1] - 1; if (n < 0 || n > 255) continue; var want = names[n].toLowerCase().split(" ")[0], got = m[2].toLowerCase(); if (lev(want, got) <= Math.max(1, Math.floor(want.length / 4))) return n; }
+    best = null;
+    tokens.forEach(function (t) {
+      if (t.length < 5) return; var ds = lat.map(function (x) { return [lev(x.w, t), x.i, x.w.length]; }).sort(function (a, b) { return a[0] - b[0]; });
+      if (ds[0][0] <= Math.floor(ds[0][2] * (ds[0][2] >= 7 ? 0.34 : 0.25)) && ds[1][0] - ds[0][0] >= 2 && (!best || ds[0][0] < best[0])) best = ds[0];
+    });
+    if (best) return best[1];
+    var pre = [];
+    tokens.forEach(function (t) { lat.forEach(function (x) { if (x.w.length >= 6 && t.length > x.w.length && t.indexOf(x.w) === 0) pre.push(x.i); }); });
+    if (pre.length && pre.every(function (v) { return v === pre[0]; })) return pre[0];
+    // 3) names written in Cyrillic / kana / Hangul: sound them out and match by sound, only if one name is clearly closest
+    var raw = String(text).split(/\n+/).join(" ").replace(/(銀河系|銀河|星系|은하계|은하|галактика|измерение|次元)/gi, " ");
+    var groups = raw.match(/[Ѐ-ӿぁ-ヿー가-힣]{3,}/g) || [], found = null;
+    groups.forEach(function (g) {
+      var snd = galSound(g).replace(/[^a-z\u0001]/g, ""), sk = galSkel(snd); if (sk.length < 3) return;
+      var ds = lat.map(function (x) { var a = lev(sk, x.sk), b = lev(snd, x.w); return [a * 2 + b / 3, x.i, a, x.sk.length, b]; }).sort(function (a, b) { return a[0] - b[0]; });
+      if (ds[0][2] <= (ds[0][3] <= 4 ? 0 : 1) && ds[0][4] <= 0.65 * Math.max(snd.length, 6) && ds[1][0] - ds[0][0] >= 0.6 && (!found || ds[0][0] < found[0])) found = ds[0];
+    });
+    return found ? found[1] : -1;
   }
   // canvas: the picture; box: [x0,y0,x1,y1] of the glyph row in canvas pixels
   function readGalaxy(canvas, box, names) {
-    var H = Math.max(8, box[3] - box[1]), y0 = Math.max(0, box[1] - H * 7), y1 = Math.min(canvas.height, box[3] + H * 4);
-    var x0 = Math.max(0, box[0] - (box[2] - box[0]) * 0.25), x1 = Math.min(canvas.width, box[2] + (box[2] - box[0]) * 0.25);
-    var k = Math.max(1, Math.min(4, 2400 / (x1 - x0), 70 / H));
-    var c = document.createElement("canvas"); c.width = Math.round((x1 - x0) * k); c.height = Math.round((y1 - y0) * k);
-    var cx = c.getContext("2d"); cx.imageSmoothingQuality = "high"; cx.drawImage(canvas, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height);
-    // second try: grey, contrast-stretched and inverted (white text on a busy blue screenshot reads badly as-is)
-    function boosted() {
-      var d = cx.getImageData(0, 0, c.width, c.height), a = d.data, lo = 255, hi = 0, i, v;
+    var H = Math.max(8, box[3] - box[1]), W = box[2] - box[0];
+    // two crops: "wide" (the glyph row and the lines around it) and "tight" (just the label line under the glyphs, which reads best)
+    function crop(x0, y0, x1, y1) {
+      x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(canvas.width, x1); y1 = Math.min(canvas.height, y1);
+      var k = Math.max(1, Math.min(4, 2400 / Math.max(1, x1 - x0), 70 / H));
+      var c = document.createElement("canvas"); c.width = Math.max(1, Math.round((x1 - x0) * k)); c.height = Math.max(1, Math.round((y1 - y0) * k));
+      var cx = c.getContext("2d"); cx.imageSmoothingQuality = "high"; cx.drawImage(canvas, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height);
+      return { c: c, cx: cx };
+    }
+    var wide = crop(box[0] - W * 0.25, box[1] - H * 7, box[2] + W * 0.25, box[3] + H * 4);
+    var tight = crop(box[0] - W * 0.04, box[3] - H * 0.15, box[2] + W * 0.1, box[3] + H * 3.2);
+    // grey, contrast-stretched and inverted copy (white text on a busy screenshot reads badly as-is); th = how much counts as text
+    function boosted(cr, th) {
+      var d = cr.cx.getImageData(0, 0, cr.c.width, cr.c.height), a = d.data, lo = 255, hi = 0, i, v;
       for (i = 0; i < a.length; i += 4) { v = 0.3 * a[i] + 0.59 * a[i + 1] + 0.11 * a[i + 2]; a[i] = v; if (v < lo) lo = v; if (v > hi) hi = v; }
       var r = Math.max(1, hi - lo);
-      for (i = 0; i < a.length; i += 4) { v = (a[i] - lo) / r; v = v > 0.62 ? 0 : 255; a[i] = a[i + 1] = a[i + 2] = v; }
-      var b = document.createElement("canvas"); b.width = c.width; b.height = c.height; b.getContext("2d").putImageData(d, 0, 0); return b;
+      for (i = 0; i < a.length; i += 4) { v = (a[i] - lo) / r; v = v > th ? 0 : 255; a[i] = a[i + 1] = a[i + 2] = v; }
+      var b = document.createElement("canvas"); b.width = cr.c.width; b.height = cr.c.height; b.getContext("2d").putImageData(d, 0, 0); return b;
     }
-    return ocrWorker().then(function (wk) {
-      return wk.recognize(c).then(function (o) {
-        var g = galaxyInText(o.data.text || "", names);
-        return g >= 0 ? g : wk.recognize(boosted()).then(function (o2) { return galaxyInText(o2.data.text || "", names); });
+    function tryWorker(lang, plan) {
+      return ocrWorkerFor(lang).then(function (wk) {
+        var i = 0;
+        function step() {
+          if (i >= plan.length) return -1;
+          var p = plan[i++];
+          return wk.recognize(p[1] == null ? p[0].c : boosted(p[0], p[1])).then(function (o) { var g = galaxyInText(o.data.text || "", names); return g >= 0 ? g : step(); });
+        }
+        return step();
       });
+    }
+    // English/Latin first (covers every Latin-script language); only if that finds nothing, the language packs for other scripts, the visitor's own language first
+    return tryWorker("eng", [[tight, null], [wide, null], [tight, 0.75], [tight, 0.62], [wide, 0.62], [wide, 0.75]]).then(function (g) {
+      if (g >= 0) return g;
+      var list = extraLangs(), k = 0;
+      function next() { if (k >= list.length) return -1; return tryWorker(list[k++] + "+eng", [[tight, null], [tight, 0.75], [wide, null]]).then(function (x) { return x >= 0 ? x : next(); }, next); }
+      return next();
     });
   }
   window.NMSGlyphReader.galaxyInText = galaxyInText;
@@ -490,6 +607,7 @@
   var BASE = CFG.base || "glyphs/";
   var ICONS = CFG.icons || "/crystal/";
   var GALAXIES = null;
+  function GN(i) { var l = ""; try { l = window.NMS_LANG ? window.NMS_LANG() : ""; } catch (e) {} return galName(i, GALAXIES || [], l); }
   var MAP = "https://map.nomansskyhub.app/";
   var HUB = "https://nomansskyhub.app/";
 
@@ -757,7 +875,7 @@
     // galaxies
     fetch("galaxies.json").then(function (r) { return r.json(); }).then(function (list) {
       GALAXIES = list;
-      gal.innerHTML = list.map(function (n, i) { return '<option value="' + i + '">' + (i + 1) + ' · ' + n + '</option>'; }).join("");
+      gal.innerHTML = list.map(function (n, i) { return '<option value="' + i + '">' + (i + 1) + ' · ' + GN(i) + '</option>'; }).join("");
       gal.value = gi; render();
     }).catch(function () { gal.innerHTML = '<option value="0">1 · Euclid</option>'; });
     // "galaxy unavailable" popup: shown when a picture/camera read finds no galaxy name
@@ -790,7 +908,7 @@
       if (imgs.length > take.length) note("Up to " + B_MAX + " pictures at a time. The rest were skipped.");
       pump();
     }
-    function bGalText(row) { return GALAXIES ? (row.g + 1) + " · " + GALAXIES[row.g] : String(row.g + 1); }
+    function bGalText(row) { return GALAXIES ? (row.g + 1) + " · " + GN(row.g) : String(row.g + 1); }
     function bRender() {
       batchEl.hidden = !rows.length; batchEl.textContent = ""; bMode();
       if (!rows.length) return;
@@ -946,7 +1064,7 @@
       gal.value = hg; galPopHide(); render();
       function fallback() {
         if (my !== galGen) return;
-        var now = "Using " + (hasHome ? "your home galaxy" : "Euclid") + " for now: " + (hg + 1) + " \u00b7 " + GALAXIES[hg] + ".";
+        var now = "Using " + (hasHome ? "your home galaxy" : "Euclid") + " for now: " + (hg + 1) + " \u00b7 " + GN(hg) + ".";
         note(before + " No galaxy name found in the picture.");
         galPopShow(now);
       }
@@ -954,7 +1072,7 @@
         if (my !== galGen) return;
         if (gx < 0) return fallback();
         gal.value = gx; render();
-        note(before + " Galaxy read from the picture: " + (gx + 1) + " \u00b7 " + GALAXIES[gx] + ".");
+        note(before + " Galaxy read from the picture: " + (gx + 1) + " \u00b7 " + GN(gx) + ".");
       }).catch(fallback);
     }
     function draw(r, off, k) {
