@@ -124,14 +124,25 @@
   var CYR = 'unicode-range:U+0400-045F,U+0490-0491,U+2116;font-display:swap;';
   var st = document.createElement('style');
   st.textContent =
-    "@font-face{font-family:'Orbitron';font-weight:100 500;" + EXT + "src:url(" + FB + "chakra-petch-latin-ext-500.woff2) format('woff2')}" +
-    "@font-face{font-family:'Orbitron';font-weight:600 900;" + EXT + "src:url(" + FB + "chakra-petch-latin-ext-700.woff2) format('woff2')}" +
-    "@font-face{font-family:'Share Tech Mono';font-weight:100 900;" + EXT + "src:url(" + FB + "jetbrains-mono-latin-ext-400.woff2) format('woff2')}" +
-    "@font-face{font-family:'Orbitron';font-weight:100 500;" + CYR + "src:url(" + FB + "tektur-cyrillic-500.woff2) format('woff2')}" +
-    "@font-face{font-family:'Orbitron';font-weight:600 900;" + CYR + "src:url(" + FB + "tektur-cyrillic-700.woff2) format('woff2')}" +
-    "@font-face{font-family:'Share Tech Mono';font-weight:100 900;" + CYR + "src:url(" + FB + "jetbrains-mono-cyrillic-400.woff2) format('woff2')}" +
-    "@font-face{font-family:'Rajdhani';font-weight:100 500;" + CYR + "src:url(" + FB + "play-cyrillic-400.woff2) format('woff2')}" +
-    "@font-face{font-family:'Rajdhani';font-weight:600 900;" + CYR + "src:url(" + FB + "play-cyrillic-700.woff2) format('woff2')}" +
+    "@font-face{font-family:'Orbitron';font-weight:400;" + EXT + "src:url(" + FB + "chakra-petch-latin-ext-500.woff2) format('woff2')}" +
+    "@font-face{font-family:'Orbitron';font-weight:500;" + EXT + "src:url(" + FB + "chakra-petch-latin-ext-500.woff2) format('woff2')}" +
+    "@font-face{font-family:'Orbitron';font-weight:600;" + EXT + "src:url(" + FB + "chakra-petch-latin-ext-700.woff2) format('woff2')}" +
+    "@font-face{font-family:'Orbitron';font-weight:700;" + EXT + "src:url(" + FB + "chakra-petch-latin-ext-700.woff2) format('woff2')}" +
+    "@font-face{font-family:'Orbitron';font-weight:800;" + EXT + "src:url(" + FB + "chakra-petch-latin-ext-700.woff2) format('woff2')}" +
+    "@font-face{font-family:'Orbitron';font-weight:900;" + EXT + "src:url(" + FB + "chakra-petch-latin-ext-700.woff2) format('woff2')}" +
+    "@font-face{font-family:'Share Tech Mono';font-weight:400;" + EXT + "src:url(" + FB + "jetbrains-mono-latin-ext-400.woff2) format('woff2')}" +
+    "@font-face{font-family:'Orbitron';font-weight:400;" + CYR + "src:url(" + FB + "tektur-cyrillic-500.woff2) format('woff2')}" +
+    "@font-face{font-family:'Orbitron';font-weight:500;" + CYR + "src:url(" + FB + "tektur-cyrillic-500.woff2) format('woff2')}" +
+    "@font-face{font-family:'Orbitron';font-weight:600;" + CYR + "src:url(" + FB + "tektur-cyrillic-700.woff2) format('woff2')}" +
+    "@font-face{font-family:'Orbitron';font-weight:700;" + CYR + "src:url(" + FB + "tektur-cyrillic-700.woff2) format('woff2')}" +
+    "@font-face{font-family:'Orbitron';font-weight:800;" + CYR + "src:url(" + FB + "tektur-cyrillic-700.woff2) format('woff2')}" +
+    "@font-face{font-family:'Orbitron';font-weight:900;" + CYR + "src:url(" + FB + "tektur-cyrillic-700.woff2) format('woff2')}" +
+    "@font-face{font-family:'Share Tech Mono';font-weight:400;" + CYR + "src:url(" + FB + "jetbrains-mono-cyrillic-400.woff2) format('woff2')}" +
+    "@font-face{font-family:'Rajdhani';font-weight:300;" + CYR + "src:url(" + FB + "play-cyrillic-400.woff2) format('woff2')}" +
+    "@font-face{font-family:'Rajdhani';font-weight:400;" + CYR + "src:url(" + FB + "play-cyrillic-400.woff2) format('woff2')}" +
+    "@font-face{font-family:'Rajdhani';font-weight:500;" + CYR + "src:url(" + FB + "play-cyrillic-400.woff2) format('woff2')}" +
+    "@font-face{font-family:'Rajdhani';font-weight:600;" + CYR + "src:url(" + FB + "play-cyrillic-700.woff2) format('woff2')}" +
+    "@font-face{font-family:'Rajdhani';font-weight:700;" + CYR + "src:url(" + FB + "play-cyrillic-700.woff2) format('woff2')}" +
     'html.lang-wait body{visibility:hidden}' +
     '#nmsLangPop{position:fixed;z-index:2147483000;width:min(270px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:rgba(6,12,20,.97);border:1px solid rgba(0,229,255,.45);border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 24px rgba(0,229,255,.15);padding:10px;font-family:Rajdhani,system-ui,sans-serif;color:#cfe0f0;text-align:left;letter-spacing:normal;text-transform:none}' +
     '#nmsLangPop[hidden]{display:none}' +
